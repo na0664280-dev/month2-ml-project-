@@ -12,9 +12,10 @@ def load():
     return joblib.load("model.joblib")
 
 
-saved = load()
-model, features = saved["model"], saved["features"]
-
+model = load()
+if isinstance(model, dict):
+    model = model["model"]
+features = joblib.load("columns.joblib")
 names = {
     "Curricular units 1st sem (approved)": "المواد المجتازة (الفصل الأول)",
     "Curricular units 1st sem (grade)": "معدل الفصل الأول (من 20)",
