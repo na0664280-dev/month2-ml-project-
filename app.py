@@ -63,11 +63,12 @@ if send:
     # أثر كل عامل مقارنة بالطالب المتوسط
     effect = model[-1].coef_[0] * model[:-1].transform(row)[0]
     top = sorted(zip(effect, features), reverse=True)[:3]
-    reasons = [names[f] for e, f in top if e > 0]
-    if reasons:
+    yn = {"Tuition fees up to date", "Scholarship holder", "Debtor"}
+    reasons = [f"{names[f]}: {('نعم' if values[f] else 'لا') if f in yn else values[f]}"
+               for e, f in top if e > 0]
+    if reasons and score >= 0.3: 
         st.subheader("أكثر العوامل اللي رفعت الخطر")
         for r in reasons:
             st.write("•", r)
-
     st.caption("الموديل يساعدك ولا يقرر عنك. على بيانات الاختبار اكتشف "
                "حوالي 80% من التاركين. الداتا من جامعة برتغالية.")
