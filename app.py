@@ -12,10 +12,9 @@ def load():
     return joblib.load("model.joblib")
 
 
-model = load()
-if isinstance(model, dict):
-    model = model["model"]
-features = joblib.load("columns.joblib")
+saved = load()
+model, features = saved["model"], saved["features"]
+
 names = {
     "Curricular units 1st sem (approved)": "المواد المجتازة (الفصل الأول)",
     "Curricular units 1st sem (grade)": "معدل الفصل الأول (من 20)",
@@ -63,12 +62,11 @@ if send:
     # أثر كل عامل مقارنة بالطالب المتوسط
     effect = model[-1].coef_[0] * model[:-1].transform(row)[0]
     top = sorted(zip(effect, features), reverse=True)[:3]
-    yn = {"Tuition fees up to date", "Scholarship holder", "Debtor"}
-    reasons = [f"{names[f]}: {('نعم' if values[f] else 'لا') if f in yn else values[f]}"
-               for e, f in top if e > 0]
-    if reasons and score >= 0.3: 
+    reasons = [names[f] for e, f in top if e > 0]
+    if reasons:
         st.subheader("أكثر العوامل اللي رفعت الخطر")
         for r in reasons:
             st.write("•", r)
+
     st.caption("الموديل يساعدك ولا يقرر عنك. على بيانات الاختبار اكتشف "
                "حوالي 80% من التاركين. الداتا من جامعة برتغالية.")
